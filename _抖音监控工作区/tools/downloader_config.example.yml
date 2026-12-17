@@ -1,0 +1,68 @@
+# ============================================================
+#  下载器配置模板（downloader_config.example.yml）
+#  用法：复制为同目录下的 downloader_config.yml，再填 Cookie
+#       copy downloader_config.example.yml downloader_config.yml
+#  ⚠️ downloader_config.yml 已被 .gitignore 忽略，不要提交到 Git
+# ============================================================
+
+# 说明：run_daily.py 运行时会在内存里动态覆盖以下字段，这里只是让模板本身可独立使用：
+#   link / path / database_path / number / increase / browser_fallback / thread 等
+
+# 待监控博主列表（也可写到 bloggers.yml，由 run_daily.py 统一注入）
+link: []
+
+# 视频下载位置（相对路径即可，run_daily.py 会改成 _当天下载/YYYY-MM-DD/）
+path: ./_当天下载/
+
+# 下载范围：post = 发布作品，like = 点赞，mix = 合集，music = 音乐
+mode:
+  - post
+
+# 每个模式下载多少个，0 = 不限
+number:
+  post: 20
+  like: 0
+  mix: 0
+  music: 0
+
+# 增量下载：每天只下"上次之后"的新作品
+increase:
+  post: true
+
+# SQLite 去重（增量下载依赖它）
+database: true
+database_path: ./_抖音监控工作区/state/dy_downloader.db
+
+# 并发与重试
+thread: 2
+retry_times: 3
+proxy: ""
+
+progress:
+  quiet_logs: true
+
+# ============================================================
+#  Cookie —— 本地登录态。真实配置请留在本机
+#  推荐方式：双击根目录的「刷新登录Cookie.bat」
+#  （内部调用下载器自带的 tools.cookie_fetcher，弹浏览器登录后自动回写这里）
+# ============================================================
+cookies: {}
+
+# 浏览器兜底（自动流程里 run_daily.py 会强制关闭，避免弹窗卡住）
+browser_fallback:
+  enabled: false
+  headless: false
+  max_scrolls: 240
+  idle_rounds: 8
+  wait_timeout_seconds: 600
+
+# 转写：关闭！用本地 faster-whisper + RapidOCR 替代，不调用 OpenAI
+transcript:
+  enabled: false
+  model: gpt-4o-mini-transcribe
+  output_dir: ""
+  response_formats:
+    - txt
+  api_url: https://api.openai.com/v1/audio/transcriptions
+  api_key_env: ""
+  api_key: ""

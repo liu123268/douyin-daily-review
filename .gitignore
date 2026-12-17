@@ -1,0 +1,32 @@
+# ========== 本地环境（体积大，可重建，不进仓库） ==========
+.douyin-venv/
+models/
+douyin-downloader/
+
+# ========== 运行时状态 / 临时素材 ==========
+_当天下载/
+_抖音监控工作区/state/
+_抖音监控工作区/tmp/
+/抖音监控/
+/汇总/
+
+# ========== 敏感信息：绝对不要提交 ==========
+# 真实下载器配置里有抖音登录 Cookie，只提交 downloader_config.example.yml
+_抖音监控工作区/tools/downloader_config.yml
+_抖音监控工作区/tools/bloggers.yml
+.cookies.json
+*.cookies.json
+cookies.json
+.env
+.env.*
+
+# ========== Python / 工具缓存 ==========
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# ========== 备份与杂物 ==========
+*.bak
+.workbuddy/
+xin.txt

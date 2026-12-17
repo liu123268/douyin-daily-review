@@ -1,0 +1,7 @@
+# 本仓库自研工具（run_daily.py / transcribe.py / aggregate.py / diagnose.py）的依赖
+# 环境：Windows + Python 3.13（已在 3.13 实测）
+# 上游下载器 douyin-downloader 的依赖见其 requirements.txt，需要单独安装
+PyYAML==6.0.3
+faster-whisper==1.2.1
+rapidocr-onnxruntime==1.2.3
+imageio-ffmpeg==0.6.0
