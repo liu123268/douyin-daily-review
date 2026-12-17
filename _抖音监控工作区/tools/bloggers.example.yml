@@ -2,6 +2,7 @@
 # name 用于日报目录和归类，建议和抖音主页显示的昵称一致。
 # url 使用抖音主页完整链接，其中 sec_uid 是主页 URL 中的账户标识。
 bloggers: []
+# 把上面的 bloggers: [] 替换为下方的列表，新增博主时继续追加同样的条目。
 # bloggers:
 #   - name: 示例博主
 #     url: https://www.douyin.com/user/REPLACE_WITH_SEC_UID

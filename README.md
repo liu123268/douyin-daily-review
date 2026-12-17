@@ -28,9 +28,11 @@ git clone https://github.com/liu123268/douyin-daily-review.git
 cd douyin-daily-review
 git clone https://github.com/jiji262/douyin-downloader.git
 git -C douyin-downloader checkout e224c81b9f0a1f8ce88c15818cb8b0fc295d2bdc
-python -m venv .douyin-venv
+py -3.13 -m venv .douyin-venv
 .douyin-venv\Scripts\python.exe -m pip install -r requirements.txt -r douyin-downloader\requirements.txt
 ```
+
+如果 `py -3.13` 找不到解释器，先用 `python --version` 检查 PATH 中的版本。已是 3.13 时，可以用 `python -m venv .douyin-venv`。也可用已安装的 Python 3.13 可执行文件的完整路径创建环境。
 
 批处理和主控通过相对路径寻找项目根目录下的 `.douyin-venv` 和 `douyin-downloader`。已有 Whisper small 模型时，可以放在 `models/faster-whisper-small/`。没有本地模型时，首次处理视频会下载模型。默认下载镜像由 `HF_ENDPOINT` 控制。
 
@@ -41,7 +43,23 @@ copy "_抖音监控工作区\tools\bloggers.example.yml" "_抖音监控工作区
 copy "_抖音监控工作区\tools\downloader_config.example.yml" "_抖音监控工作区\tools\downloader_config.yml"
 ```
 
-在 `bloggers.yml` 中填写博主昵称和主页 URL。昵称建议与抖音主页一致，因为汇总脚本会用作品 JSON 中的作者昵称归类。主页 URL 形如 `https://www.douyin.com/user/<sec_uid>`，请从浏览器地址栏复制。
+在 `bloggers.yml` 中填写博主昵称和主页 URL。新增博主时，在原来的 `bloggers:` 列表下追加一组 `name` 和 `url`。第一次配置时，用下面的列表格式替换模板中的 `bloggers: []`。
+
+```yaml
+bloggers:
+  - name: 第一位博主昵称
+    url: https://www.douyin.com/user/REPLACE_WITH_FIRST_SEC_UID
+  - name: 新增博主昵称
+    url: https://www.douyin.com/user/REPLACE_WITH_SECOND_SEC_UID
+```
+
+把示例昵称和 URL 换成实际值。昵称用于匹配作品作者和创建日报目录，填写抖音主页显示的昵称，并在清单中保持唯一。主页 URL 可以从浏览器地址栏复制，其中 `sec_uid` 是 `/user/` 后的账户标识。保存后检查清单格式：
+
+```bat
+.douyin-venv\Scripts\python.exe "_抖音监控工作区\tools\diagnose.py" --check-bloggers
+```
+
+这一检查只读取博主清单。通过后，在下一次正常运行时查看 `汇总/YYYY-MM-DD.md`，确认统计表中出现新增博主。它可能显示当天没有发现新作品，作品数还取决于发布日期、下载结果和增量状态。
 
 下载器读取 `downloader_config.yml` 中的本地登录配置。要通过浏览器登录，先为上游登录工具安装 Playwright 和 Chromium，然后运行根目录的 `刷新登录Cookie.bat`。
 
@@ -77,11 +95,23 @@ copy "_抖音监控工作区\tools\downloader_config.example.yml" "_抖音监控
 | `4` | 清理前发现有待补的转写或 OCR 内容。 |
 | `5` | 下载输出显示访问受限或个别博主下载失败。 |
 
+## 离线试跑
+
+想先看日报能否生成时，可以直接用仓库中的虚构作品。只需要 Python 3.13 和 PyYAML，无需抖音登录、第三方下载器或模型。还没有虚拟环境时先执行 `py -3.13 -m venv .douyin-venv`。
+
+```bat
+.douyin-venv\Scripts\python.exe -m pip install PyYAML==6.0.3
+.douyin-venv\Scripts\python.exe "_抖音监控工作区\tools\aggregate.py" --root examples\input --bloggers examples\bloggers.yml --date 2026-01-15 --output-root "_抖音监控工作区\tmp\demo\bloggers" --summary-root "_抖音监控工作区\tmp\demo\summary"
+```
+
+打开 `_抖音监控工作区/tmp/demo/summary/2026-01-15.md`，应看到一位博主有一条视频转写，另一位的作品数为零。示例读取已写好的转写文字，验证的是 Markdown 汇总阶段。
+
 ## 项目文件
 
 - `_抖音监控工作区/tools/` 存放主控、转写、汇总、诊断和配置模板。
 - `docs/开发笔记.md` 记录 SQLite 去重、下载失败判断和 Windows 编码问题。
-- `examples/` 用虚构作品演示生成结果。
+- `AGENTS.md` 提供给维护此仓库的 AI 和协作者，说明入口、添加博主的步骤和公开文件范围。
+- `examples/` 包含可运行的虚构输入和生成结果。
 - `reorganize.py` 检查运行后形成的目录结构，不会删除文件。
 
 项目使用 [douyin-downloader](https://github.com/jiji262/douyin-downloader)、[faster-whisper](https://github.com/SYSTRAN/faster-whisper) 和 [RapidOCR](https://github.com/RapidAI/RapidOCR)。自动转写和 OCR 可能出现误识别，请按需对照原始素材。
