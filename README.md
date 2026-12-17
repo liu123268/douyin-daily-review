@@ -43,7 +43,14 @@ copy "_抖音监控工作区\tools\downloader_config.example.yml" "_抖音监控
 
 在 `bloggers.yml` 中填写博主昵称和主页 URL。昵称建议与抖音主页一致，因为汇总脚本会用作品 JSON 中的作者昵称归类。主页 URL 形如 `https://www.douyin.com/user/<sec_uid>`，请从浏览器地址栏复制。
 
-下载器读取 `downloader_config.yml` 中的本地登录配置。需要登录时，可以运行根目录的 `刷新登录Cookie.bat` 调用上游登录工具。真实 Cookie 和博主清单都由 Git 忽略。使用前请确认你有权下载和处理相关作品。
+下载器读取 `downloader_config.yml` 中的本地登录配置。要通过浏览器登录，先为上游登录工具安装 Playwright 和 Chromium，然后运行根目录的 `刷新登录Cookie.bat`。
+
+```bat
+.douyin-venv\Scripts\python.exe -m pip install playwright
+.douyin-venv\Scripts\python.exe -m playwright install chromium
+```
+
+已有可用的本地登录配置时可以直接运行日报。真实 Cookie 和博主清单都由 Git 忽略。使用前请确认你有权下载和处理相关作品。
 
 ### 3. 生成日报
 
